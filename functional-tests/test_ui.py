@@ -7,6 +7,7 @@ calls the Notes Service, the Stats Service and the PostgreSQL database.
 import json
 import uuid
 
+from selenium.common.exceptions import StaleElementReferenceException
 from selenium.webdriver.common.by import By
 from selenium.webdriver.support import expected_conditions as EC
 from selenium.webdriver.support.ui import WebDriverWait
@@ -20,6 +21,12 @@ def add_note(driver, app_url, text):
 
 
 def note_texts(driver):
+    """Texts of the listed notes. Retries if the page reloads while it is being read."""
+    for _ in range(5):
+        try:
+            return [e.text for e in driver.find_elements(By.CSS_SELECTOR, "#notes-list .note-text")]
+        except StaleElementReferenceException:
+            continue
     return [e.text for e in driver.find_elements(By.CSS_SELECTOR, "#notes-list .note-text")]
 
 
@@ -59,7 +66,9 @@ def test_delete_note_workflow(driver, app_url):
     row = next(e for e in driver.find_elements(By.CSS_SELECTOR, "#notes-list .note")
                if e.find_element(By.CLASS_NAME, "note-text").text == text)
     row.find_element(By.CLASS_NAME, "delete-btn").click()
-    WebDriverWait(driver, 10).until(lambda d: text not in note_texts(d))
+    WebDriverWait(driver, 10).until(EC.staleness_of(row))   # wait for the page to reload
+    WebDriverWait(driver, 10, ignored_exceptions=[StaleElementReferenceException]).until(
+        lambda d: text not in note_texts(d))
     assert text not in note_texts(driver)
 
 
