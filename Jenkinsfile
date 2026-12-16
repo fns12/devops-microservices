@@ -30,7 +30,7 @@ pipeline {
     }
 
     environment {
-        DOCKERHUB_USER        = 'CHANGE_ME'            // your Docker Hub username
+        DOCKERHUB_USER        = 'nigehbaan12'          // Docker Hub username
         DOCKERHUB_CREDENTIALS = 'dockerhub-creds'      // Jenkins credential ID (username + access token)
         IMAGE_TAG             = "${BUILD_NUMBER}"
         STUDENT               = 'Fareena Noor (SP23-BAI-012) / Farheen Anwar (SP23-BAI-013)'
