@@ -1,0 +1,31 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: notes-app
+---
+# Non-secret settings shared by the microservices
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: app-config
+  namespace: notes-app
+data:
+  DB_HOST: postgres
+  DB_PORT: "5432"
+  DB_NAME: notesdb
+  NOTES_URL: http://notes-service:5001
+  STATS_URL: http://stats-service:5002
+  APP_VERSION: "__APP_VERSION__"
+  STUDENT: "__STUDENT__"
+  ANALYSIS_ROUNDS: "150000"
+---
+# Database credentials
+apiVersion: v1
+kind: Secret
+metadata:
+  name: db-secret
+  namespace: notes-app
+type: Opaque
+stringData:
+  DB_USER: notes
+  DB_PASSWORD: notes123
