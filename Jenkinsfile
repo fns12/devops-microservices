@@ -339,6 +339,7 @@ for d in json.load(sys.stdin): print("Dashboard  :", d["title"])'
                                 done
                             }
 
+                            # Failed requests under overload are part of the results, so Locust must not fail the build
                             echo "===== Phase 1: increasing workload with 1 Stats Service pod and no autoscaling ====="
                             kubectl -n $K8S_NS delete hpa stats-service-hpa --ignore-not-found
                             kubectl -n $K8S_NS scale deployment/stats-service --replicas=1
@@ -347,7 +348,7 @@ for d in json.load(sys.stdin): print("Dashboard  :", d["title"])'
                             WATCH=$!
                             docker run --rm --network host -u $(id -u):$(id -g) -e HOME=/tmp -e LOAD_STAGES="$LOAD_STAGES" \
                                 -v "$WORKSPACE/reports/load:/results" notes-load-test:$IMAGE_TAG \
-                                --host $URL --csv /results/before --html /results/before.html
+                                --host $URL --csv /results/before --html /results/before.html --exit-code-on-error 0
                             kill $WATCH
 
                             echo "===== Phase 2: the same workload with the Horizontal Pod Autoscaler enabled ====="
@@ -357,7 +358,7 @@ for d in json.load(sys.stdin): print("Dashboard  :", d["title"])'
                             WATCH=$!
                             docker run --rm --network host -u $(id -u):$(id -g) -e HOME=/tmp -e LOAD_STAGES="$LOAD_STAGES" \
                                 -v "$WORKSPACE/reports/load:/results" notes-load-test:$IMAGE_TAG \
-                                --host $URL --csv /results/after --html /results/after.html
+                                --host $URL --csv /results/after --html /results/after.html --exit-code-on-error 0
                             kill $WATCH
 
                             echo "===== Replica changes made by the HPA ====="
