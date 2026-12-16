@@ -1,0 +1,6 @@
+__pycache__/
+*.pyc
+.venvs/
+reports/
+rendered/
+.pytest_cache/
